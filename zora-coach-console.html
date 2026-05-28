@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ZORA · Coach Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1a1814;
+    --ink-2:#3a3530;
+    --ink-3:#6b645c;
+    --ink-4:#9c9388;
+    --paper:#f7f4ee;
+    --paper-2:#efeae0;
+    --paper-3:#e6dfd0;
+    --card:#fffdf8;
+    --line:#d8d0bf;
+    --line-soft:#e6dfd0;
+    --accent:#c8542a;      /* terracotta — AI action */
+    --accent-soft:#f4dccd;
+    --accent-deep:#9a3e1d;
+    --ok:#3d6a4a;
+    --ok-soft:#d8e5d5;
+    --warn:#b8851e;
+    --warn-soft:#f1e4c2;
+    --bad:#a83a2e;
+    --bad-soft:#f1d4ce;
+    --info:#3a5a7a;
+    --info-soft:#d6dfe8;
+    --shadow-sm: 0 1px 2px rgba(26,24,20,.04), 0 0 0 1px rgba(26,24,20,.04);
+    --shadow-md: 0 2px 8px rgba(26,24,20,.06), 0 0 0 1px rgba(26,24,20,.05);
+    --shadow-lg: 0 12px 32px rgba(26,24,20,.10), 0 0 0 1px rgba(26,24,20,.06);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--paper);color:var(--ink);font-family:'Inter Tight',sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:'cv11','ss01','ss03'}
+  body{min-height:100vh;display:flex}
+
+  /* ------- SIDEBAR ------- */
+  .sidebar{
+    width:228px;background:var(--ink);color:var(--paper);
+    padding:24px 18px;display:flex;flex-direction:column;gap:28px;
+    position:sticky;top:0;height:100vh;flex-shrink:0;
+  }
+  .brand{display:flex;align-items:center;gap:10px;padding:4px 6px}
+  .brand-mark{
+    width:32px;height:32px;border-radius:8px;background:var(--accent);
+    display:grid;place-items:center;font-family:'Fraunces',serif;
+    font-weight:700;color:var(--paper);font-size:18px;letter-spacing:-.02em;
+  }
+  .brand-name{font-family:'Fraunces',serif;font-weight:500;font-size:20px;letter-spacing:-.01em}
+  .brand-sub{font-size:10px;color:var(--ink-4);letter-spacing:.14em;text-transform:uppercase;margin-top:1px}
+
+  .nav-section{display:flex;flex-direction:column;gap:2px}
+  .nav-label{
+    font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--ink-4);padding:0 8px;margin-bottom:8px;
+  }
+  .nav-item{
+    display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;
+    color:#cdc6b8;font-size:13.5px;font-weight:500;cursor:pointer;
+    transition:background .15s, color .15s;
+  }
+  .nav-item:hover{background:rgba(255,255,255,.04);color:var(--paper)}
+  .nav-item.active{background:rgba(200,84,42,.18);color:#ffd9c5}
+  .nav-item.active .dot{background:var(--accent)}
+  .nav-item .dot{width:6px;height:6px;border-radius:50%;background:#4a443c}
+  .nav-badge{margin-left:auto;background:var(--accent);color:white;font-size:10px;font-weight:600;padding:1px 6px;border-radius:10px}
+
+  .coach-card{
+    margin-top:auto;background:rgba(255,255,255,.04);border-radius:10px;
+    padding:12px;display:flex;align-items:center;gap:10px;
+  }
+  .avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#d4a574,#c8542a);
+    display:grid;place-items:center;font-weight:600;color:white;font-size:13px;flex-shrink:0}
+  .coach-info{min-width:0}
+  .coach-name{font-size:13px;font-weight:600;color:var(--paper)}
+  .coach-meta{font-size:11px;color:var(--ink-4);margin-top:1px}
+
+  /* ------- MAIN ------- */
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+
+  .topbar{
+    background:var(--paper);border-bottom:1px solid var(--line);
+    padding:14px 32px;display:flex;align-items:center;gap:24px;
+    position:sticky;top:0;z-index:10;backdrop-filter:blur(8px);
+  }
+  .crumbs{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-3)}
+  .crumbs strong{color:var(--ink);font-weight:600}
+  .crumbs .sep{color:var(--ink-4)}
+
+  .screen-switch{margin-left:auto;display:flex;background:var(--paper-2);border-radius:8px;padding:3px;border:1px solid var(--line-soft)}
+  .screen-switch button{
+    background:transparent;border:0;padding:6px 14px;font-family:inherit;font-size:12.5px;font-weight:500;
+    color:var(--ink-3);cursor:pointer;border-radius:6px;transition:all .15s;
+  }
+  .screen-switch button.active{background:var(--card);color:var(--ink);box-shadow:var(--shadow-sm);font-weight:600}
+
+  .search{
+    background:var(--paper-2);border:1px solid var(--line-soft);border-radius:8px;
+    padding:7px 12px;font-family:inherit;font-size:13px;color:var(--ink);width:240px;
+    transition:border-color .15s;
+  }
+  .search::placeholder{color:var(--ink-4)}
+  .search:focus{outline:none;border-color:var(--ink-3);background:var(--card)}
+
+  .icon-btn{
+    width:34px;height:34px;border-radius:8px;border:1px solid var(--line-soft);
+    background:var(--card);display:grid;place-items:center;cursor:pointer;color:var(--ink-2);
+  }
+  .icon-btn:hover{background:var(--paper-2)}
+
+  /* ------- PAGE ------- */
+  .page{padding:28px 32px 60px;display:none;animation:fade .25s ease}
+  .page.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:24px;gap:24px}
+  .page-title{font-family:'Fraunces',serif;font-weight:400;font-size:42px;letter-spacing:-.025em;line-height:1;color:var(--ink)}
+  .page-title em{font-style:italic;color:var(--accent-deep);font-weight:500}
+  .page-sub{margin-top:8px;font-size:14px;color:var(--ink-3);max-width:560px;line-height:1.5}
+  .page-meta{text-align:right;font-size:12px;color:var(--ink-3);font-family:'JetBrains Mono',monospace;letter-spacing:-.01em}
+  .page-meta .live{color:var(--ok);display:inline-flex;align-items:center;gap:5px}
+  .page-meta .live::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(61,106,74,.5)}70%{box-shadow:0 0 0 6px rgba(61,106,74,0)}100%{box-shadow:0 0 0 0 rgba(61,106,74,0)}}
+
+  /* ------- AI ACTION CENTER ------- */
+  .action-center{
+    background:linear-gradient(135deg, #fff7ef 0%, #ffeede 100%);
+    border:1px solid var(--accent-soft);
+    border-radius:14px;padding:22px 24px;margin-bottom:24px;
+    position:relative;overflow:hidden;
+  }
+  .action-center::before{
+    content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;
+    background:radial-gradient(circle, rgba(200,84,42,.12), transparent 70%);
+    pointer-events:none;
+  }
+  .ac-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .ac-icon{
+    width:36px;height:36px;border-radius:10px;background:var(--accent);
+    display:grid;place-items:center;color:white;flex-shrink:0;
+    box-shadow:0 4px 12px rgba(200,84,42,.3);
+  }
+  .ac-title{font-family:'Fraunces',serif;font-size:20px;font-weight:500;letter-spacing:-.015em}
+  .ac-title .count{color:var(--accent);font-weight:600}
+  .ac-sub{font-size:13px;color:var(--ink-3);margin-top:2px}
+
+  .draft-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:4px}
+  .draft{
+    background:var(--card);border:1px solid rgba(200,84,42,.15);
+    border-radius:10px;padding:14px;cursor:pointer;transition:all .18s;
+    display:flex;flex-direction:column;gap:10px;position:relative;
+  }
+  .draft:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow-md)}
+  .draft-head{display:flex;align-items:center;gap:10px}
+  .draft-avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;color:white;flex-shrink:0}
+  .draft-name{font-size:13.5px;font-weight:600;color:var(--ink)}
+  .draft-meta{font-size:11px;color:var(--ink-3)}
+  .draft-tag{
+    margin-left:auto;font-size:10px;font-weight:600;letter-spacing:.06em;
+    text-transform:uppercase;padding:2px 7px;border-radius:4px;
+  }
+  .tag-plan{background:var(--info-soft);color:var(--info)}
+  .tag-msg{background:var(--accent-soft);color:var(--accent-deep)}
+  .tag-deload{background:var(--warn-soft);color:var(--warn)}
+  .draft-summary{font-size:12.5px;color:var(--ink-2);line-height:1.45}
+  .draft-summary strong{color:var(--ink);font-weight:600}
+  .draft-actions{display:flex;gap:6px;margin-top:2px}
+  .btn-edit{
+    flex:1;padding:6px 10px;background:var(--ink);color:white;border:0;border-radius:6px;
+    font-family:inherit;font-size:12px;font-weight:500;cursor:pointer;
+  }
+  .btn-edit:hover{background:var(--ink-2)}
+  .btn-skip{
+    padding:6px 10px;background:transparent;color:var(--ink-3);border:1px solid var(--line);
+    border-radius:6px;font-family:inherit;font-size:12px;cursor:pointer;
+  }
+  .btn-skip:hover{color:var(--ink);border-color:var(--ink-3)}
+
+  /* ------- LAYOUT GRID ------- */
+  .grid-2col{display:grid;grid-template-columns:1fr 320px;gap:24px}
+
+  .section{margin-bottom:24px}
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+  .section-title{font-family:'Fraunces',serif;font-size:22px;font-weight:500;letter-spacing:-.015em}
+  .section-sub{font-size:12px;color:var(--ink-3);font-family:'JetBrains Mono',monospace}
+  .section-link{font-size:12.5px;color:var(--ink-2);text-decoration:none;font-weight:500;border-bottom:1px solid var(--ink-4)}
+  .section-link:hover{color:var(--accent-deep);border-color:var(--accent)}
+
+  /* ------- AT-RISK FEED ------- */
+  .risk-feed{display:flex;flex-direction:column;gap:0;background:var(--card);border:1px solid var(--line-soft);border-radius:12px;overflow:hidden;box-shadow:var(--shadow-sm)}
+  .risk-row{
+    display:grid;grid-template-columns:auto 1fr auto auto;gap:16px;
+    padding:14px 18px;align-items:center;border-bottom:1px solid var(--line-soft);
+    cursor:pointer;transition:background .12s;
+  }
+  .risk-row:last-child{border-bottom:0}
+  .risk-row:hover{background:var(--paper-2)}
+  .risk-indicator{width:4px;height:38px;border-radius:2px;flex-shrink:0}
+  .risk-critical{background:var(--bad)}
+  .risk-warn{background:var(--warn)}
+  .risk-info{background:var(--info)}
+  .risk-body{min-width:0}
+  .risk-name-row{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+  .risk-name{font-size:14px;font-weight:600;color:var(--ink)}
+  .risk-chip{font-size:10px;font-weight:600;padding:1px 6px;border-radius:3px;letter-spacing:.04em;text-transform:uppercase}
+  .chip-crit{background:var(--bad-soft);color:var(--bad)}
+  .chip-warn{background:var(--warn-soft);color:var(--warn)}
+  .chip-info{background:var(--info-soft);color:var(--info)}
+  .risk-reason{font-size:12.5px;color:var(--ink-3);line-height:1.4}
+  .risk-reason b{color:var(--ink-2);font-weight:600}
+  .risk-signals{display:flex;gap:14px;font-family:'JetBrains Mono',monospace;font-size:11px}
+  .signal{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:42px}
+  .signal-val{font-weight:600;color:var(--ink)}
+  .signal-val.down{color:var(--bad)}
+  .signal-val.up{color:var(--ok)}
+  .signal-lbl{font-size:9px;color:var(--ink-4);letter-spacing:.06em;text-transform:uppercase}
+  .risk-cta{
+    background:var(--ink);color:white;border:0;padding:7px 14px;border-radius:6px;
+    font-family:inherit;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;
+  }
+  .risk-cta:hover{background:var(--accent-deep)}
+
+  /* ------- ROSTER GRID ------- */
+  .roster{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .client-tile{
+    background:var(--card);border:1px solid var(--line-soft);border-radius:10px;
+    padding:12px;cursor:pointer;transition:all .15s;position:relative;
+  }
+  .client-tile:hover{border-color:var(--ink-3);transform:translateY(-1px);box-shadow:var(--shadow-md)}
+  .tile-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .tile-avatar{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:600;color:white;flex-shrink:0}
+  .tile-name{font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.15}
+  .tile-streak{font-size:10px;color:var(--ink-4);font-family:'JetBrains Mono',monospace}
+  .tile-status{margin-left:auto;width:8px;height:8px;border-radius:50%}
+  .status-green{background:var(--ok)}
+  .status-amber{background:var(--warn)}
+  .status-red{background:var(--bad)}
+  .tile-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}
+  .tile-stat{display:flex;flex-direction:column;gap:1px}
+  .tile-stat-lbl{font-size:9px;color:var(--ink-4);letter-spacing:.05em;text-transform:uppercase}
+  .tile-stat-val{font-size:13px;font-weight:600;color:var(--ink);font-family:'JetBrains Mono',monospace}
+  .tile-stat-val.low{color:var(--bad)}
+  .tile-stat-val.mid{color:var(--warn)}
+  .tile-spark{height:24px;width:100%}
+  .tile-flag{
+    position:absolute;top:8px;right:8px;font-size:9px;font-weight:600;
+    padding:2px 6px;border-radius:3px;letter-spacing:.04em;text-transform:uppercase;
+    background:var(--accent);color:white;
+  }
+
+  /* ------- SIDE RAIL ------- */
+  .rail{display:flex;flex-direction:column;gap:16px}
+  .rail-card{background:var(--card);border:1px solid var(--line-soft);border-radius:12px;padding:18px;box-shadow:var(--shadow-sm)}
+  .rail-title{font-size:11px;color:var(--ink-3);letter-spacing:.12em;text-transform:uppercase;font-weight:600;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+  .rail-title .delta{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0;text-transform:none;font-weight:500}
+  .delta.up{color:var(--ok)}
+  .delta.down{color:var(--bad)}
+
+  .ring-row{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+  .ring-row:last-child{margin-bottom:0}
+  .ring{width:56px;height:56px;flex-shrink:0;position:relative}
+  .ring svg{transform:rotate(-90deg)}
+  .ring-bg{stroke:var(--paper-3)}
+  .ring-fg{transition:stroke-dashoffset .8s ease}
+  .ring-val{position:absolute;inset:0;display:grid;place-items:center;font-family:'Fraunces',serif;font-size:14px;font-weight:600;color:var(--ink)}
+  .ring-body{flex:1;min-width:0}
+  .ring-name{font-size:13px;font-weight:600;color:var(--ink)}
+  .ring-meta{font-size:11px;color:var(--ink-3);margin-top:1px}
+
+  .trend-chart{width:100%;height:120px;margin-top:4px}
+  .trend-axis{font-size:9px;fill:var(--ink-4);font-family:'JetBrains Mono',monospace}
+
+  /* ------- SCREEN 2 ------- */
+  .s2-grid{display:grid;grid-template-columns:1fr 340px;gap:24px}
+  .s2-header{
+    background:linear-gradient(135deg, var(--ink) 0%, #2a2520 100%);
+    color:var(--paper);border-radius:14px;padding:22px 26px;margin-bottom:20px;
+    display:flex;align-items:center;gap:18px;position:relative;overflow:hidden;
+  }
+  .s2-header::before{
+    content:'';position:absolute;top:0;right:0;width:220px;height:100%;
+    background:radial-gradient(ellipse at right, rgba(200,84,42,.18), transparent 70%);
+  }
+  .s2-avatar{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#d4a574,#c8542a);display:grid;place-items:center;font-size:18px;font-weight:600;color:white;flex-shrink:0;border:2px solid rgba(255,255,255,.15)}
+  .s2-name{font-family:'Fraunces',serif;font-size:26px;font-weight:500;letter-spacing:-.02em}
+  .s2-meta{font-size:12.5px;color:#bdb3a2;margin-top:2px;display:flex;gap:14px;font-family:'JetBrains Mono',monospace}
+  .s2-meta span::before{content:'·';margin-right:14px;color:var(--ink-3)}
+  .s2-meta span:first-child::before{display:none}
+  .s2-tags{margin-left:auto;display:flex;gap:8px;align-items:center;position:relative;z-index:1}
+  .s2-tag{background:rgba(255,255,255,.08);color:#e6dfd0;font-size:11px;padding:5px 10px;border-radius:6px;font-weight:500;border:1px solid rgba(255,255,255,.06)}
+  .s2-tag.alert{background:var(--accent);color:white;border-color:transparent}
+
+  .rec-card{background:var(--card);border:1px solid var(--line-soft);border-radius:14px;overflow:hidden;box-shadow:var(--shadow-sm)}
+  .rec-banner{
+    background:var(--accent-soft);padding:14px 22px;display:flex;align-items:center;gap:12px;
+    border-bottom:1px solid var(--accent-soft);
+  }
+  .rec-banner-icon{width:28px;height:28px;border-radius:7px;background:var(--accent);display:grid;place-items:center;color:white;flex-shrink:0}
+  .rec-banner-text{font-size:13px;color:var(--accent-deep)}
+  .rec-banner-text b{font-weight:600}
+  .rec-banner-meta{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent-deep)}
+
+  .rec-body{padding:22px 26px}
+  .rec-h1{font-family:'Fraunces',serif;font-size:22px;font-weight:500;letter-spacing:-.015em;margin-bottom:6px}
+  .rec-narrative{font-size:13.5px;color:var(--ink-2);line-height:1.55;margin-bottom:20px;padding:14px 16px;background:var(--paper-2);border-left:3px solid var(--accent);border-radius:0 8px 8px 0}
+  .rec-narrative .hl{background:rgba(200,84,42,.12);padding:1px 4px;border-radius:3px;color:var(--accent-deep);font-weight:500}
+
+  .week-plan{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:18px}
+  .day{background:var(--paper-2);border:1px solid var(--line-soft);border-radius:8px;padding:10px 8px;min-height:120px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:all .15s}
+  .day:hover{border-color:var(--ink-3);background:var(--paper)}
+  .day.edited{border-color:var(--accent);background:#fff7ef}
+  .day-name{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+  .day-type{font-family:'Fraunces',serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.2}
+  .day-detail{font-size:10.5px;color:var(--ink-3);line-height:1.35;margin-top:auto;font-family:'JetBrains Mono',monospace}
+  .day.rest .day-type{color:var(--ink-3);font-style:italic}
+  .day.rest{background:var(--paper)}
+  .day-edit-mark{position:absolute;top:6px;right:6px;font-size:9px;color:var(--accent);font-weight:600}
+
+  .why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+  .why{padding:12px 14px;background:var(--paper-2);border-radius:8px;border:1px solid var(--line-soft)}
+  .why-lbl{font-size:10px;color:var(--ink-3);letter-spacing:.08em;text-transform:uppercase;font-weight:600;margin-bottom:4px}
+  .why-val{font-family:'Fraunces',serif;font-size:18px;font-weight:500;color:var(--ink);line-height:1}
+  .why-val .unit{font-size:11px;color:var(--ink-3);font-family:'JetBrains Mono',monospace;margin-left:3px;font-weight:400}
+  .why-trend{font-size:10.5px;margin-top:5px;font-family:'JetBrains Mono',monospace}
+  .why-trend.down{color:var(--bad)}
+  .why-trend.up{color:var(--ok)}
+  .why-trend.flat{color:var(--ink-4)}
+
+  .rec-actions{display:flex;gap:10px;padding-top:18px;border-top:1px solid var(--line-soft)}
+  .btn-primary{flex:1;padding:11px 18px;background:var(--ink);color:white;border:0;border-radius:8px;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s}
+  .btn-primary:hover{background:var(--accent-deep)}
+  .btn-secondary{padding:11px 18px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;font-family:inherit;font-size:13.5px;font-weight:500;cursor:pointer}
+  .btn-secondary:hover{border-color:var(--ink-2);background:var(--paper-2)}
+  .btn-ghost{padding:11px 14px;background:transparent;color:var(--ink-3);border:0;font-family:inherit;font-size:13px;cursor:pointer}
+  .btn-ghost:hover{color:var(--ink)}
+
+  /* ------- S2 RAIL ------- */
+  .s2-rail{display:flex;flex-direction:column;gap:16px}
+  .data-card{background:var(--card);border:1px solid var(--line-soft);border-radius:12px;padding:18px;box-shadow:var(--shadow-sm)}
+  .data-card-title{font-family:'Fraunces',serif;font-size:16px;font-weight:500;letter-spacing:-.01em;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+  .data-card-title .live-dot{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(61,106,74,.15)}
+
+  .metric{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line-soft)}
+  .metric:last-child{border-bottom:0}
+  .metric-lbl{font-size:12.5px;color:var(--ink-2)}
+  .metric-val{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--ink)}
+  .metric-bar{width:60px;height:4px;background:var(--paper-3);border-radius:2px;overflow:hidden;margin-right:10px;flex-shrink:0}
+  .metric-bar-fill{height:100%;background:var(--ok)}
+  .metric-bar-fill.warn{background:var(--warn)}
+  .metric-bar-fill.bad{background:var(--bad)}
+  .metric-right{display:flex;align-items:center}
+
+  .chat-snippet{background:var(--paper-2);border-radius:8px;padding:10px 12px;margin-top:8px;font-size:12.5px;line-height:1.5;color:var(--ink-2);border-left:2px solid var(--info)}
+  .chat-snippet b{color:var(--ink);font-weight:600;display:block;margin-bottom:3px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--info)}
+
+  .ai-confidence{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink-3)}
+  .conf-bar{flex:1;height:6px;background:var(--paper-3);border-radius:3px;overflow:hidden}
+  .conf-fill{height:100%;background:linear-gradient(90deg,var(--warn),var(--ok));border-radius:3px}
+  .conf-val{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--ink)}
+
+  /* avatar colors */
+  .av-1{background:linear-gradient(135deg,#7a9b7e,#5a7b5e)}
+  .av-2{background:linear-gradient(135deg,#c8542a,#9a3e1d)}
+  .av-3{background:linear-gradient(135deg,#5a7b9a,#3a5a7a)}
+  .av-4{background:linear-gradient(135deg,#b8851e,#8a6515)}
+  .av-5{background:linear-gradient(135deg,#9a5a8a,#7a3a6a)}
+  .av-6{background:linear-gradient(135deg,#d4a574,#a07a54)}
+  .av-7{background:linear-gradient(135deg,#3d6a4a,#264a30)}
+  .av-8{background:linear-gradient(135deg,#a83a2e,#7a2010)}
+
+  /* responsive-ish */
+  @media (max-width:1280px){
+    .roster{grid-template-columns:repeat(3,1fr)}
+    .grid-2col{grid-template-columns:1fr 280px}
+  }
+</style>
+</head>
+<body>
+
+<!-- =================== SIDEBAR =================== -->
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-mark">Z</div>
+    <div>
+      <div class="brand-name">ZORA</div>
+      <div class="brand-sub">Coach Console</div>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Today</div>
+    <div class="nav-item active"><span class="dot"></span> Efficiency Agent <span class="nav-badge">7</span></div>
+    <div class="nav-item"><span class="dot"></span> Quality Agent <span class="nav-badge">3</span></div>
+    <div class="nav-item"><span class="dot"></span> AI Action Center</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Roster</div>
+    <div class="nav-item"><span class="dot"></span> All Members</div>
+    <div class="nav-item"><span class="dot"></span> At-Risk</div>
+    <div class="nav-item"><span class="dot"></span> Plans Due</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Workspace</div>
+    <div class="nav-item"><span class="dot"></span> Messages</div>
+    <div class="nav-item"><span class="dot"></span> Reports</div>
+    <div class="nav-item"><span class="dot"></span> Settings</div>
+  </div>
+
+  <div class="coach-card">
+    <div class="avatar">RS</div>
+    <div class="coach-info">
+      <div class="coach-name">Riya Sharma</div>
+      <div class="coach-meta">42 active members</div>
+    </div>
+  </div>
+</aside>
+
+<!-- =================== MAIN =================== -->
+<main class="main">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="crumbs">
+      <strong>Efficiency Agent</strong>
+      <span class="sep">/</span>
+      <span id="crumb-tail">Overview</span>
+    </div>
+
+    <div class="screen-switch">
+      <button class="active" data-screen="s1">Screen 1 · Overview</button>
+      <button data-screen="s2">Screen 2 · Recommendation</button>
+    </div>
+
+    <input class="search" placeholder="Search members, plans, signals…" />
+
+    <button class="icon-btn" title="Notifications">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+    </button>
+  </div>
+
+  <!-- ============== SCREEN 1 ============== -->
+  <div class="page active" id="screen-1">
+
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Good morning, Riya — <em>seven plans</em> are ready for your review.</h1>
+        <p class="page-sub">The AI has analyzed last week's wearable, workout, sleep, and nutrition data across your roster. Triage below, then edit and send.</p>
+      </div>
+      <div class="page-meta">
+        <div class="live">Live · synced 2 min ago</div>
+        <div>MON · 28 MAY 2026 · 08:14</div>
+      </div>
+    </div>
+
+    <!-- AI Action Center -->
+    <div class="action-center">
+      <div class="ac-head">
+        <div class="ac-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+        </div>
+        <div>
+          <div class="ac-title">AI Action Center · <span class="count">7 drafts</span> waiting for you</div>
+          <div class="ac-sub">All drafts are editable. Nothing sends without your approval.</div>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button class="btn-skip">Sort: Priority ▾</button>
+          <button class="btn-edit" style="padding:7px 14px">Open Queue →</button>
+        </div>
+      </div>
+
+      <div class="draft-row">
+        <!-- Draft 1 -->
+        <div class="draft" onclick="goScreen2()">
+          <div class="draft-head">
+            <div class="draft-avatar av-2">AK</div>
+            <div>
+              <div class="draft-name">Aman Khanna</div>
+              <div class="draft-meta">Week 14 · Hypertrophy block</div>
+            </div>
+            <span class="draft-tag tag-deload">Deload</span>
+          </div>
+          <div class="draft-summary">HRV down <strong>18%</strong>, sleep <strong>5.4h avg</strong>. Plan suggests <strong>deload week</strong> with reduced volume and 2 extra rest days.</div>
+          <div class="draft-actions">
+            <button class="btn-edit">Edit &amp; Send</button>
+            <button class="btn-skip">Skip</button>
+          </div>
+        </div>
+
+        <!-- Draft 2 -->
+        <div class="draft">
+          <div class="draft-head">
+            <div class="draft-avatar av-3">PI</div>
+            <div>
+              <div class="draft-name">Priya Iyer</div>
+              <div class="draft-meta">Week 6 · Fat loss</div>
+            </div>
+            <span class="draft-tag tag-plan">Next-week plan</span>
+          </div>
+          <div class="draft-summary">Adherence <strong>94%</strong>, recovery strong. AI suggests <strong>+5% volume</strong> on lower body and a new mobility block.</div>
+          <div class="draft-actions">
+            <button class="btn-edit">Edit &amp; Send</button>
+            <button class="btn-skip">Skip</button>
+          </div>
+        </div>
+
+        <!-- Draft 3 -->
+        <div class="draft">
+          <div class="draft-head">
+            <div class="draft-avatar av-4">RV</div>
+            <div>
+              <div class="draft-name">Rohan Verma</div>
+              <div class="draft-meta">Week 9 · Strength</div>
+            </div>
+            <span class="draft-tag tag-msg">Check-in msg</span>
+          </div>
+          <div class="draft-summary">Missed <strong>3 sessions</strong>, no app opens in 4 days. AI drafted a check-in message — warm tone, no guilt.</div>
+          <div class="draft-actions">
+            <button class="btn-edit">Edit &amp; Send</button>
+            <button class="btn-skip">Skip</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2-col layout -->
+    <div class="grid-2col">
+
+      <div>
+        <!-- At-Risk Feed -->
+        <div class="section">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Needs you today</h2>
+              <div class="section-sub" style="margin-top:4px">4 members · ranked by intervention urgency</div>
+            </div>
+            <a href="#" class="section-link">View all at-risk →</a>
+          </div>
+
+          <div class="risk-feed">
+            <div class="risk-row" onclick="goScreen2()">
+              <div class="risk-indicator risk-critical"></div>
+              <div class="risk-body">
+                <div class="risk-name-row">
+                  <span class="risk-name">Aman Khanna</span>
+                  <span class="risk-chip chip-crit">Overtraining risk</span>
+                </div>
+                <div class="risk-reason"><b>HRV down 18% over 7 days</b> · sleep 5.4h · soreness 8/10. Last 2 sessions logged as "very hard".</div>
+              </div>
+              <div class="risk-signals">
+                <div class="signal"><span class="signal-val down">42</span><span class="signal-lbl">HRV</span></div>
+                <div class="signal"><span class="signal-val down">5.4h</span><span class="signal-lbl">Sleep</span></div>
+                <div class="signal"><span class="signal-val">62</span><span class="signal-lbl">RHR</span></div>
+              </div>
+              <button class="risk-cta">Review plan</button>
+            </div>
+
+            <div class="risk-row">
+              <div class="risk-indicator risk-warn"></div>
+              <div class="risk-body">
+                <div class="risk-name-row">
+                  <span class="risk-name">Rohan Verma</span>
+                  <span class="risk-chip chip-warn">Disengaging</span>
+                </div>
+                <div class="risk-reason"><b>3 missed workouts</b> · no app opens in 4 days · no check-in reply since Tue.</div>
+              </div>
+              <div class="risk-signals">
+                <div class="signal"><span class="signal-val down">25%</span><span class="signal-lbl">Adh.</span></div>
+                <div class="signal"><span class="signal-val">—</span><span class="signal-lbl">Sleep</span></div>
+                <div class="signal"><span class="signal-val down">4d</span><span class="signal-lbl">Idle</span></div>
+              </div>
+              <button class="risk-cta">Send check-in</button>
+            </div>
+
+            <div class="risk-row">
+              <div class="risk-indicator risk-warn"></div>
+              <div class="risk-body">
+                <div class="risk-name-row">
+                  <span class="risk-name">Meera Joshi</span>
+                  <span class="risk-chip chip-warn">Nutrition drift</span>
+                </div>
+                <div class="risk-reason"><b>Protein 62% of target</b> across 5 days · meal consistency dropped from 88 → 54.</div>
+              </div>
+              <div class="risk-signals">
+                <div class="signal"><span class="signal-val down">62%</span><span class="signal-lbl">Protein</span></div>
+                <div class="signal"><span class="signal-val mid">54</span><span class="signal-lbl">Meals</span></div>
+                <div class="signal"><span class="signal-val up">91%</span><span class="signal-lbl">Wkts</span></div>
+              </div>
+              <button class="risk-cta">Adjust plan</button>
+            </div>
+
+            <div class="risk-row">
+              <div class="risk-indicator risk-info"></div>
+              <div class="risk-body">
+                <div class="risk-name-row">
+                  <span class="risk-name">Karan Mehta</span>
+                  <span class="risk-chip chip-info">Plateau</span>
+                </div>
+                <div class="risk-reason"><b>No PR in 3 weeks</b> · RPE trending down · adherence 96%. Ready for a stimulus change.</div>
+              </div>
+              <div class="risk-signals">
+                <div class="signal"><span class="signal-val">96%</span><span class="signal-lbl">Adh.</span></div>
+                <div class="signal"><span class="signal-val">7.8h</span><span class="signal-lbl">Sleep</span></div>
+                <div class="signal"><span class="signal-val">68</span><span class="signal-lbl">HRV</span></div>
+              </div>
+              <button class="risk-cta">New stimulus</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Roster Grid -->
+        <div class="section">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Roster pulse</h2>
+              <div class="section-sub" style="margin-top:4px">42 members · last 7 days · sorted by status</div>
+            </div>
+            <a href="#" class="section-link">Filter &amp; sort →</a>
+          </div>
+
+          <div class="roster">
+            <!-- Tile 1 -->
+            <div class="client-tile">
+              <span class="tile-flag">AI</span>
+              <div class="tile-head">
+                <div class="tile-avatar av-2">AK</div>
+                <div>
+                  <div class="tile-name">Aman K.</div>
+                  <div class="tile-streak">W14 · 96d</div>
+                </div>
+                <div class="tile-status status-red"></div>
+              </div>
+              <div class="tile-stats">
+                <div class="tile-stat"><span class="tile-stat-lbl">HRV</span><span class="tile-stat-val low">42</span></div>
+                <div class="tile-stat"><span class="tile-stat-lbl">Slp</span><span class="tile-stat-val low">5.4</span></div>
+                <div class="tile-stat"><span class="tile-stat-lbl">Adh</span><span class="tile-stat-val mid">71</span></div>
+              </div>
+              <svg class="tile-spark" viewBox="0 0 100 24" preserveAspectRatio="none"><polyline fill="none" stroke="#a83a2e" stroke-width="1.5" points="0,8 14,10 28,11 42,14 56,16 70,18 84,20 100,21"/></svg>
+            </div>
+
+            <div class="client-tile">
+              <div class="tile-head">
+                <div class="tile-avatar av-3">PI</div>
+                <div><div class="tile-name">Priya I.</div><div class="tile-streak">W6 · 38d</div></div>
+                <div class="tile-status status-green"></div>
+              </div>
+              <div class="tile-stats">
+                <div class="tile-stat"><span class="tile-stat-lbl">HRV</span><span class="tile-stat-val">71</span></div>
+                <div class="tile-stat"><span class="tile-stat-lbl">Slp</span><span class="tile-stat-val">7.8</span></div>
+                <div class="tile-stat"><span class="tile-stat-lbl">Adh</span><span class="tile-stat-val">94</span></div>
+              </div>
+              <svg class="tile-spark" viewBox="0 0 100 24" preserveAspectRatio="none"><polyline fill="none" stroke="#3d6a4a" stroke-width="1.5" points="0,18 14,15 28,12 42,11 56,9 70,7 84,6 100,5"/></svg>
+            </div>
+
+            <div class="client-tile">
+              <span class="tile-flag">AI</span>
+              <div class="tile-head">
+                <div class="tile-avatar av-4">RV</div>
+                <div><div class="tile-name">Rohan V.</div><div class="tile-streak">W9 · 61d</div></div>
+                <div class="tile-status status-red"></div>
+              </div>
+              <div class="tile-stats">
+                <div class="tile-stat"><span class="tile-stat-lbl">HRV</span><span class="tile-stat-val">—</span></div>
+                <div class="tile-stat"><span class="tile-stat-lbl">Slp</span><span class="tile-stat-val">—</span></div>
+                <div class="tile-stat"><span class="tile-stat-lbl">Adh</span><span class="tile-stat-val low">25</span></div>
+              </div>
+              <svg class="tile-spark" viewBox="0 0 100 24" preserveAspectRatio="none"><polyline fill="none" stroke="#a83a2e" stroke-width="1.5" points="0,6 14,8 28,10 42,12 56,16 70,20 84,22 100,22"/></svg>
+            </div>
+
+            <div class="client-tile">
+              <div class="tile-head">
+                <div class="tile-avatar av-1">SK</div>
+                <div><div class="tile-name">Sara K.</div><div class="tile-streak">W22 · 142d</div></div>
+                <div class="tile-status status-green"></div>
+              </div>
+              <div class="tile-stats">
+                <div class="tile-stat"><span class="tile-stat-lbl">HRV</span><span class="tile-stat-val">68</span></div>
+                <div class="tile-stat"><span class="tile-stat-lbl">Slp</span><span class="tile-stat-val">7.5</span></div>
+                <div class="tile-stat"><span class="tile-stat-lbl">Adh</span><span class="tile-stat-val">98</span></div>
+              </div>
+              <svg class="tile-spark" viewBox="0 0 100 24" preserveAspectRatio="none"><polyline fill="none" stroke="#3d6a4a" stroke-width="1.5" points="0,12 14,11 28,10 42,9 56,9 70,8 84,7 100,6"/></svg>
+            </div>
+
+            <div class="client-tile">
+              <span class="tile-flag" style="background:var(--warn)">AI</span>
+              <div class="tile-head">
+                <div class="tile-avatar av-5">MJ</div>
+                <div><div class="tile-name">Meera J.</div><div class="tile-streak">W11 · 76d</div></div>
+                <div class="tile-status status-amber"></div>
+              </div>
+              <div class="tile-stats">
+                <div class="tile-stat"><span class="tile-stat-lbl">HRV</span><span class="tile-stat-val">58</span></div>
+                <div class="tile-stat"><span class="tile-stat-lbl">Slp</span><span class="tile-stat-val">6.8</span></div>
+                <div class="tile-stat"><span class="tile-stat-lbl">Prot</span><span class="tile-stat-val low">62</span></div>
+              </div>
+              <svg class="tile-spark" viewBox="0 0 100 24" preserveAspectRatio="none"><polyline fill="none" stroke="#b8851e" stroke-width="1.5" points="0,10 14,12 28,11 42,14 56,13 70,15 84,16 100,17"/></svg>
+            </div>
+
+            <div class="client-tile">
+              <span class="tile-flag" style="background:var(--info)">AI</span>
+              <div class="tile-head">
+                <div class="tile-avatar av-6">KM</div>
+                <div><div class="tile-name">Karan M.</div><div class="tile-streak">W18 · 121d</div></div>
+                <div class="tile-status status-amber"></div>
+              </div>
+              <div class="tile-stats">
+                <div class="tile-stat"><span class="tile-stat-lbl">HRV</span><span class="tile-stat-val">68</span></div>
+                <div class="tile-stat"><span class="tile-stat-lbl">Slp</span><span class="tile-stat-val">7.8</span></div>
+                <div class="tile-stat"><span class="tile-stat-lbl">PR</span><span class="tile-stat-val mid">3w</span></div>
+              </div>
+              <svg class="tile-spark" viewBox="0 0 100 24" preserveAspectRatio="none"><polyline fill="none" stroke="#9c9388" stroke-width="1.5" points="0,12 14,12 28,11 42,12 56,12 70,11 84,12 100,12"/></svg>
+            </div>
+
+            <div class="client-tile">
+              <div class="tile-head">
+                <div class="tile-avatar av-7">VR</div>
+                <div><div class="tile-name">Vikram R.</div><div class="tile-streak">W4 · 22d</div></div>
+                <div class="tile-status status-green"></div>
+              </div>
+              <div class="tile-stats">
+                <div class="tile-stat"><span class="tile-stat-lbl">HRV</span><span class="tile-stat-val">64</span></div>
+                <div class="tile-stat"><span class="tile-stat-lbl">Slp</span><span class="tile-stat-val">7.2</span></div>
+                <div class="tile-stat"><span class="tile-stat-lbl">Adh</span><span class="tile-stat-val">89</span></div>
+              </div>
+              <svg class="tile-spark" viewBox="0 0 100 24" preserveAspectRatio="none"><polyline fill="none" stroke="#3d6a4a" stroke-width="1.5" points="0,16 14,15 28,13 42,12 56,11 70,10 84,9 100,8"/></svg>
+            </div>
+
+            <div class="client-tile">
+              <div class="tile-head">
+                <div class="tile-avatar av-8">NG</div>
+                <div><div class="tile-name">Neha G.</div><div class="tile-streak">W31 · 218d</div></div>
+                <div class="tile-status status-green"></div>
+              </div>
+              <div class="tile-stats">
+                <div class="tile-stat"><span class="tile-stat-lbl">HRV</span><span class="tile-stat-val">75</span></div>
+                <div class="tile-stat"><span class="tile-stat-lbl">Slp</span><span class="tile-stat-val">8.1</span></div>
+                <div class="tile-stat"><span class="tile-stat-lbl">Adh</span><span class="tile-stat-val">100</span></div>
+              </div>
+              <svg class="tile-spark" viewBox="0 0 100 24" preserveAspectRatio="none"><polyline fill="none" stroke="#3d6a4a" stroke-width="1.5" points="0,14 14,12 28,11 42,10 56,8 70,7 84,6 100,5"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Side Rail -->
+      <div class="rail">
+        <div class="rail-card">
+          <div class="rail-title">Roster adherence · 7d <span class="delta up">↑ 4.2%</span></div>
+          <div class="ring-row">
+            <div class="ring">
+              <svg width="56" height="56" viewBox="0 0 56 56">
+                <circle class="ring-bg" cx="28" cy="28" r="22" fill="none" stroke-width="6"/>
+                <circle class="ring-fg" cx="28" cy="28" r="22" fill="none" stroke="var(--ok)" stroke-width="6" stroke-dasharray="138.2" stroke-dashoffset="20" stroke-linecap="round"/>
+              </svg>
+              <div class="ring-val">86%</div>
+            </div>
+            <div class="ring-body">
+              <div class="ring-name">Workout completion</div>
+              <div class="ring-meta">36 of 42 hitting target</div>
+            </div>
+          </div>
+          <div class="ring-row">
+            <div class="ring">
+              <svg width="56" height="56" viewBox="0 0 56 56">
+                <circle class="ring-bg" cx="28" cy="28" r="22" fill="none" stroke-width="6"/>
+                <circle class="ring-fg" cx="28" cy="28" r="22" fill="none" stroke="var(--warn)" stroke-width="6" stroke-dasharray="138.2" stroke-dashoffset="55" stroke-linecap="round"/>
+              </svg>
+              <div class="ring-val">71%</div>
+            </div>
+            <div class="ring-body">
+              <div class="ring-name">Nutrition target</div>
+              <div class="ring-meta">Protein lagging on 9 members</div>
+            </div>
+          </div>
+          <div class="ring-row">
+            <div class="ring">
+              <svg width="56" height="56" viewBox="0 0 56 56">
+                <circle class="ring-bg" cx="28" cy="28" r="22" fill="none" stroke-width="6"/>
+                <circle class="ring-fg" cx="28" cy="28" r="22" fill="none" stroke="var(--info)" stroke-width="6" stroke-dasharray="138.2" stroke-dashoffset="38" stroke-linecap="round"/>
+              </svg>
+              <div class="ring-val">78%</div>
+            </div>
+            <div class="ring-body">
+              <div class="ring-name">Sleep ≥ 7h</div>
+              <div class="ring-meta">5 members chronically under</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rail-card">
+          <div class="rail-title">Recovery trend · 14d</div>
+          <svg class="trend-chart" viewBox="0 0 280 120" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="trendG" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#3d6a4a" stop-opacity=".25"/>
+                <stop offset="100%" stop-color="#3d6a4a" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <line x1="0" x2="280" y1="40" y2="40" stroke="#e6dfd0" stroke-dasharray="2,3"/>
+            <line x1="0" x2="280" y1="80" y2="80" stroke="#e6dfd0" stroke-dasharray="2,3"/>
+            <path d="M0,70 L20,65 L40,68 L60,55 L80,58 L100,50 L120,45 L140,52 L160,40 L180,48 L200,42 L220,35 L240,38 L260,30 L280,32" fill="none" stroke="#3d6a4a" stroke-width="2"/>
+            <path d="M0,70 L20,65 L40,68 L60,55 L80,58 L100,50 L120,45 L140,52 L160,40 L180,48 L200,42 L220,35 L240,38 L260,30 L280,32 L280,120 L0,120 Z" fill="url(#trendG)"/>
+            <text x="0" y="115" class="trend-axis">14d ago</text>
+            <text x="240" y="115" class="trend-axis">Today</text>
+          </svg>
+          <div style="font-size:12px;color:var(--ink-3);margin-top:6px;line-height:1.45">Roster HRV recovering after Mon–Wed dip. <b style="color:var(--ok)">+6.4% week-over-week.</b></div>
+        </div>
+
+        <div class="rail-card">
+          <div class="rail-title">This week, AI saved</div>
+          <div style="font-family:'Fraunces',serif;font-size:36px;font-weight:500;letter-spacing:-.02em;line-height:1">11.4 <span style="font-size:18px;color:var(--ink-3)">hours</span></div>
+          <div style="font-size:12px;color:var(--ink-3);margin-top:6px;line-height:1.5">Across 38 plan drafts, 14 check-ins, and 9 deload recommendations. <a href="#" style="color:var(--accent-deep);font-weight:500">See breakdown</a></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============== SCREEN 2 ============== -->
+  <div class="page" id="screen-2">
+
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">AI Recommendation · <em>Aman Khanna</em></h1>
+        <p class="page-sub">Drafted from last 7 days of wearable, workout, sleep, and nutrition data. Review the plan, edit any day inline, then send.</p>
+      </div>
+      <div class="page-meta">
+        <div>Draft #2841 · v1</div>
+        <div>Generated 08:11 · 28 MAY 2026</div>
+      </div>
+    </div>
+
+    <!-- Member header -->
+    <div class="s2-header">
+      <div class="s2-avatar">AK</div>
+      <div>
+        <div class="s2-name">Aman Khanna</div>
+        <div class="s2-meta">
+          <span>32 yrs · M</span>
+          <span>Hypertrophy · Wk 14/16</span>
+          <span>Joined Feb 2026</span>
+          <span>96-day streak</span>
+        </div>
+      </div>
+      <div class="s2-tags">
+        <span class="s2-tag alert">⚠ Overtraining risk</span>
+        <span class="s2-tag">HRV ↓ 18%</span>
+        <span class="s2-tag">Sleep ↓ 5.4h</span>
+      </div>
+    </div>
+
+    <div class="s2-grid">
+
+      <!-- Recommendation Card -->
+      <div class="rec-card">
+        <div class="rec-banner">
+          <div class="rec-banner-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          </div>
+          <div class="rec-banner-text"><b>AI confidence: High (87%).</b> Drafted from 7-day signals across 4 data streams.</div>
+          <div class="rec-banner-meta">v1 · editable</div>
+        </div>
+
+        <div class="rec-body">
+          <h2 class="rec-h1">Recommended: Deload week (Week 15)</h2>
+          <p class="rec-narrative">
+            Aman's <span class="hl">HRV has dropped 18%</span> over the last 7 days while <span class="hl">sleep averaged 5.4h</span> and self-reported soreness is at 8/10. He's pushed through two consecutive "very hard" sessions. The AI recommends a deload — <span class="hl">reduce volume by 40%, keep intensity at 70%</span>, and replace Wed/Sat with active recovery. This protects long-term adherence and reduces injury risk going into the final 2 weeks of the block.
+          </p>
+
+          <!-- Week plan -->
+          <div class="week-plan">
+            <div class="day edited" style="position:relative">
+              <div class="day-edit-mark">✎</div>
+              <div class="day-name">Mon</div>
+              <div class="day-type">Upper · Light</div>
+              <div class="day-detail">3×8 @ 65%<br>45 min</div>
+            </div>
+            <div class="day">
+              <div class="day-name">Tue</div>
+              <div class="day-type">Lower · Light</div>
+              <div class="day-detail">3×8 @ 65%<br>40 min</div>
+            </div>
+            <div class="day rest">
+              <div class="day-name">Wed</div>
+              <div class="day-type">Active rec.</div>
+              <div class="day-detail">Walk 30 min<br>Mobility</div>
+            </div>
+            <div class="day">
+              <div class="day-name">Thu</div>
+              <div class="day-type">Push · Light</div>
+              <div class="day-detail">3×8 @ 65%<br>40 min</div>
+            </div>
+            <div class="day">
+              <div class="day-name">Fri</div>
+              <div class="day-type">Pull · Light</div>
+              <div class="day-detail">3×8 @ 65%<br>40 min</div>
+            </div>
+            <div class="day rest">
+              <div class="day-name">Sat</div>
+              <div class="day-type">Rest</div>
+              <div class="day-detail">Full off<br>Sleep focus</div>
+            </div>
+            <div class="day rest">
+              <div class="day-name">Sun</div>
+              <div class="day-type">Yoga</div>
+              <div class="day-detail">45 min<br>Restorative</div>
+            </div>
+          </div>
+
+          <!-- Why -->
+          <div style="font-size:11px;color:var(--ink-3);letter-spacing:.1em;text-transform:uppercase;font-weight:600;margin-bottom:10px">Why this plan · data trail</div>
+          <div class="why-grid">
+            <div class="why">
+              <div class="why-lbl">HRV avg</div>
+              <div class="why-val">42<span class="unit">ms</span></div>
+              <div class="why-trend down">↓ 18% vs 4-wk baseline</div>
+            </div>
+            <div class="why">
+              <div class="why-lbl">Sleep avg</div>
+              <div class="why-val">5.4<span class="unit">hr</span></div>
+              <div class="why-trend down">↓ 1.6h vs target</div>
+            </div>
+            <div class="why">
+              <div class="why-lbl">RHR</div>
+              <div class="why-val">62<span class="unit">bpm</span></div>
+              <div class="why-trend down">↑ 8 bpm (elevated)</div>
+            </div>
+            <div class="why">
+              <div class="why-lbl">Soreness</div>
+              <div class="why-val">8<span class="unit">/10</span></div>
+              <div class="why-trend down">3-day high</div>
+            </div>
+            <div class="why">
+              <div class="why-lbl">Wkt RPE</div>
+              <div class="why-val">9.2<span class="unit">/10</span></div>
+              <div class="why-trend down">2 sessions "very hard"</div>
+            </div>
+            <div class="why">
+              <div class="why-lbl">Adherence</div>
+              <div class="why-val">71<span class="unit">%</span></div>
+              <div class="why-trend flat">↓ from 94% (W13)</div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="rec-actions">
+            <button class="btn-ghost">⟲ Regenerate</button>
+            <button class="btn-secondary">Save as draft</button>
+            <button class="btn-primary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+              Edit &amp; Send to Aman
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- S2 Side rail -->
+      <div class="s2-rail">
+
+        <div class="data-card">
+          <div class="data-card-title">Wearable · last 7 days <span class="live-dot"></span></div>
+          <div class="metric"><span class="metric-lbl">HRV (ms)</span><div class="metric-right"><div class="metric-bar"><div class="metric-bar-fill bad" style="width:40%"></div></div><span class="metric-val">42</span></div></div>
+          <div class="metric"><span class="metric-lbl">Resting HR</span><div class="metric-right"><div class="metric-bar"><div class="metric-bar-fill warn" style="width:70%"></div></div><span class="metric-val">62</span></div></div>
+          <div class="metric"><span class="metric-lbl">Sleep duration</span><div class="metric-right"><div class="metric-bar"><div class="metric-bar-fill bad" style="width:54%"></div></div><span class="metric-val">5.4h</span></div></div>
+          <div class="metric"><span class="metric-lbl">Steps / day</span><div class="metric-right"><div class="metric-bar"><div class="metric-bar-fill" style="width:82%"></div></div><span class="metric-val">8.2k</span></div></div>
+          <div class="metric"><span class="metric-lbl">Active calories</span><div class="metric-right"><div class="metric-bar"><div class="metric-bar-fill" style="width:88%"></div></div><span class="metric-val">612</span></div></div>
+        </div>
+
+        <div class="data-card">
+          <div class="data-card-title">Workout · last 4 sessions</div>
+          <div class="metric"><span class="metric-lbl">Completion %</span><div class="metric-right"><div class="metric-bar"><div class="metric-bar-fill warn" style="width:71%"></div></div><span class="metric-val">71%</span></div></div>
+          <div class="metric"><span class="metric-lbl">Avg duration</span><span class="metric-val">68 min</span></div>
+          <div class="metric"><span class="metric-lbl">Avg RPE</span><span class="metric-val" style="color:var(--bad)">9.2 / 10</span></div>
+          <div class="metric"><span class="metric-lbl">Soreness log</span><span class="metric-val" style="color:var(--bad)">8 / 10</span></div>
+        </div>
+
+        <div class="data-card">
+          <div class="data-card-title">Nutrition · 7-day avg</div>
+          <div class="metric"><span class="metric-lbl">Protein</span><div class="metric-right"><div class="metric-bar"><div class="metric-bar-fill" style="width:92%"></div></div><span class="metric-val">158g</span></div></div>
+          <div class="metric"><span class="metric-lbl">Carbs</span><div class="metric-right"><div class="metric-bar"><div class="metric-bar-fill warn" style="width:62%"></div></div><span class="metric-val">210g</span></div></div>
+          <div class="metric"><span class="metric-lbl">Meal consistency</span><div class="metric-right"><div class="metric-bar"><div class="metric-bar-fill" style="width:84%"></div></div><span class="metric-val">84</span></div></div>
+        </div>
+
+        <div class="data-card">
+          <div class="data-card-title">Recent context</div>
+          <div class="chat-snippet">
+            <b>From Aman · Sat 8:42pm</b>
+            "Knee felt tight today, pushed through but slept badly again. Should I deload?"
+          </div>
+          <div class="ai-confidence" style="margin-top:14px">
+            <span>AI confidence</span>
+            <div class="conf-bar"><div class="conf-fill" style="width:87%"></div></div>
+            <span class="conf-val">87%</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<script>
+  // screen switcher
+  const buttons = document.querySelectorAll('.screen-switch button');
+  const pages = { s1: document.getElementById('screen-1'), s2: document.getElementById('screen-2') };
+  const crumb = document.getElementById('crumb-tail');
+  buttons.forEach(b => b.addEventListener('click', () => {
+    buttons.forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    Object.values(pages).forEach(p => p.classList.remove('active'));
+    pages[b.dataset.screen].classList.add('active');
+    crumb.textContent = b.dataset.screen === 's1' ? 'Overview' : 'Aman Khanna · Recommendation';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
+
+  // jump to screen 2 from draft cards
+  function goScreen2() {
+    document.querySelector('[data-screen="s2"]').click();
+  }
+</script>
+</body>
+</html>
